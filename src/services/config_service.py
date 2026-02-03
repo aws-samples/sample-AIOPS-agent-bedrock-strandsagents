@@ -1,0 +1,122 @@
+"""系统配置服务"""
+import os
+import json
+from typing import Optional
+from pydantic import BaseModel
+
+CONFIG_FILE = os.path.join(os.path.dirname(__file__), "../../data/config.json")
+
+
+class BedrockConfig(BaseModel):
+    """Bedrock 配置"""
+    access_key: str = ""
+    secret_key: str = ""
+    region: str = "us-east-1"
+    model_id: str = "anthropic.claude-sonnet-4-20250514-v1:0"
+
+
+class OllamaConfig(BaseModel):
+    """Ollama 配置"""
+    host: str = "http://localhost:11434"
+    model: str = "llama3"
+
+
+class SiliconFlowConfig(BaseModel):
+    """硅基流动配置"""
+    api_key: str = ""
+    model: str = "Qwen/Qwen2.5-7B-Instruct"
+    base_url: str = "https://api.siliconflow.cn/v1"
+
+
+class LLMConfig(BaseModel):
+    """LLM 配置"""
+    provider: str = "bedrock"  # bedrock, ollama, siliconflow
+    bedrock: BedrockConfig = BedrockConfig()
+    ollama: OllamaConfig = OllamaConfig()
+    siliconflow: SiliconFlowConfig = SiliconFlowConfig()
+
+
+class SystemConfig(BaseModel):
+    """系统配置"""
+    llm: LLMConfig = LLMConfig()
+    sns_topic_arn: str = ""
+    auto_analyze_enabled: bool = False
+
+
+class ConfigService:
+    """配置管理服务"""
+    
+    def __init__(self):
+        self._ensure_config_dir()
+    
+    def _ensure_config_dir(self):
+        config_dir = os.path.dirname(CONFIG_FILE)
+        os.makedirs(config_dir, exist_ok=True)
+    
+    def get_config(self) -> SystemConfig:
+        """获取配置 - 每次都从文件读取，确保获取最新配置"""
+        return self._load_config()
+    
+    def save_config(self, config: SystemConfig):
+        """保存配置"""
+        with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+            json.dump(config.model_dump(), f, ensure_ascii=False, indent=2)
+    
+    def update_llm_config(self, llm_config: LLMConfig):
+        """更新 LLM 配置"""
+        config = self.get_config()
+        config.llm = llm_config
+        self.save_config(config)
+    
+    def _load_config(self) -> SystemConfig:
+        """加载配置 - 优先使用环境变量"""
+        config = SystemConfig()
+        
+        # 从文件加载基础配置
+        if os.path.exists(CONFIG_FILE):
+            try:
+                with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    config = SystemConfig(**data)
+            except Exception as e:
+                print(f"加载配置失败: {e}")
+        
+        # 环境变量覆盖敏感信息（优先级更高）
+        # Bedrock
+        if os.getenv("BEDROCK_ACCESS_KEY"):
+            config.llm.bedrock.access_key = os.getenv("BEDROCK_ACCESS_KEY")
+        if os.getenv("BEDROCK_SECRET_KEY"):
+            config.llm.bedrock.secret_key = os.getenv("BEDROCK_SECRET_KEY")
+        if os.getenv("BEDROCK_REGION"):
+            config.llm.bedrock.region = os.getenv("BEDROCK_REGION")
+        if os.getenv("BEDROCK_MODEL_ID"):
+            config.llm.bedrock.model_id = os.getenv("BEDROCK_MODEL_ID")
+        
+        # SiliconFlow
+        if os.getenv("SILICONFLOW_API_KEY"):
+            config.llm.siliconflow.api_key = os.getenv("SILICONFLOW_API_KEY")
+        if os.getenv("SILICONFLOW_MODEL"):
+            config.llm.siliconflow.model = os.getenv("SILICONFLOW_MODEL")
+        
+        # Ollama
+        if os.getenv("OLLAMA_HOST"):
+            config.llm.ollama.host = os.getenv("OLLAMA_HOST")
+        if os.getenv("OLLAMA_MODEL"):
+            config.llm.ollama.model = os.getenv("OLLAMA_MODEL")
+        
+        # LLM Provider
+        if os.getenv("LLM_PROVIDER"):
+            config.llm.provider = os.getenv("LLM_PROVIDER")
+        
+        return config
+
+
+# 全局单例
+_config_service: Optional[ConfigService] = None
+
+
+def get_config_service() -> ConfigService:
+    global _config_service
+    if _config_service is None:
+        _config_service = ConfigService()
+    return _config_service

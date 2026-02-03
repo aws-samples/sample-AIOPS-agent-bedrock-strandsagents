@@ -1,0 +1,48 @@
+# 环境变量和敏感配置
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Node.js
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# 日志
+*.log
+logs/
+
+# 临时文件
+tmp/
+temp/
+*.tmp
+
+# 数据文件
+data/config.json
+data/users.json
+data/sessions.json
+data/snapshots/
+data/workspaces/
+
+# 演示图片
+AIOps-Agent-Demo-images/
+
+# 生成的图表
+generated-diagrams/
