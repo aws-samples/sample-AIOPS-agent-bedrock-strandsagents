@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:8000/api/v1/health'
+const API_BASE = '/api/v1/health'
 
 export async function chatWithHealth(message, sessionId = 'default', region = 'us-east-1', lang = 'zh') {
   const response = await fetch(`${API_BASE}/chat`, {

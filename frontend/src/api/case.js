@@ -1,7 +1,7 @@
 /**
  * 案例管理 API
  */
-const API_BASE = 'http://localhost:8000/api/v1/cases'
+const API_BASE = '/api/v1/cases'
 
 export async function getCases(includeResolved = false, region = 'us-east-1') {
   const res = await fetch(`${API_BASE}?include_resolved=${includeResolved}&region=${region}`)

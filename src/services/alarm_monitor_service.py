@@ -17,6 +17,7 @@ class AlarmMonitorService:
         
         self._running = False
         self._thread: Optional[threading.Thread] = None
+        self._stop_event = threading.Event()
         self._check_interval = 60  # 检查间隔（秒）
         self._known_alarms = set()  # 已知的告警，避免重复分析
         self._analysis_results = []  # 分析结果历史
@@ -43,6 +44,7 @@ class AlarmMonitorService:
     def stop(self):
         """停止监控"""
         self._running = False
+        self._stop_event.set()
         if self._thread:
             self._thread.join(timeout=5)
         return {"status": "stopped"}
@@ -93,11 +95,9 @@ class AlarmMonitorService:
             except Exception as e:
                 print(f"告警检查失败: {e}")
             
-            # 等待下一次检查
-            for _ in range(self._check_interval):
-                if not self._running:
-                    break
-                time.sleep(1)
+            # 等待下一次检查，使用 Event.wait 支持快速退出
+            if self._stop_event.wait(timeout=self._check_interval):
+                break
     
     def _check_alarms(self):
         """检查告警状态"""

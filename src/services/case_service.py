@@ -45,6 +45,7 @@ class CaseService:
         self.config = self._load_config()
         self._watch_thread: Optional[threading.Thread] = None
         self._watch_running = False
+        self._watch_stop_event = threading.Event()
         self._last_check: Dict[str, str] = {}  # case_id -> last_comm_time
     
     def set_region(self, region: str):
@@ -157,18 +158,16 @@ class CaseService:
         self._watch_thread.start()
     
     def _watch_loop(self):
-        """看守循环 - 检查案例回复"""
+        """看守循环 - 定期检查案例回复"""
         while self._watch_running:
             try:
                 self._check_watched_cases()
             except Exception as e:
                 print(f"看守检查失败: {e}")
             
-            # 每5分钟检查一次
-            for _ in range(300):
-                if not self._watch_running:
-                    break
-                time.sleep(1)
+            # 每5分钟检查一次，使用 Event.wait 支持快速退出
+            if self._watch_stop_event.wait(timeout=300):
+                break
     
     def _check_watched_cases(self):
         """检查看守的案例"""

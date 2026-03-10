@@ -1,7 +1,7 @@
 /**
  * 账单分析 API
  */
-const API_BASE = 'http://localhost:8000/api/v1/billing'
+const API_BASE = '/api/v1/billing'
 
 export async function getBillingSummary() {
   const res = await fetch(`${API_BASE}/summary`)

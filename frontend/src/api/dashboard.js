@@ -6,7 +6,7 @@
  * Requirements: 1.1-1.6, 5.1, 5.2
  */
 
-const API_BASE = 'http://localhost:8000/api/v1/dashboard'
+const API_BASE = '/api/v1/dashboard'
 
 /**
  * 获取驾驶舱概览数据

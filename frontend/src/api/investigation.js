@@ -1,7 +1,7 @@
 /**
  * 事件调查 API
  */
-const API_BASE = 'http://localhost:8000/api/v1/investigation'
+const API_BASE = '/api/v1/investigation'
 
 export async function chatWithInvestigation(message, sessionId = 'default', region = 'cn-north-1', lang = 'zh') {
   const res = await fetch(`${API_BASE}/chat`, {

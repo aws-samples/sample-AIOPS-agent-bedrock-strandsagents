@@ -1,7 +1,7 @@
 /**
  * 本地用户认证
  */
-const API_BASE = 'http://localhost:8000/api/v1/auth'
+const API_BASE = '/api/v1/auth'
 
 const TOKEN_KEY = 'auth_token'
 const USER_KEY = 'auth_user'
