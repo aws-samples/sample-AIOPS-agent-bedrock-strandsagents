@@ -30,6 +30,15 @@
       
       <el-main>
         <el-tabs v-model="activeTab" type="border-card">
+          <!-- 运维驾驶舱 -->
+          <el-tab-pane :label="t('nav.dashboard')" name="dashboard">
+            <OpsDashboard 
+              :region="selectedRegion"
+              @navigate="handleDashboardNavigate"
+              @issue-click="handleIssueClick"
+            />
+          </el-tab-pane>
+          
           <!-- 实时拓扑 -->
           <el-tab-pane :label="t('nav.topology')" name="live">
             <el-row :gutter="20">
@@ -42,7 +51,7 @@
                       </el-select>
                     </el-col>
                     <el-col :span="8">
-                      <el-select v-model="selectedVpc" :placeholder="t('topology.selectVpc')" :disabled="!vpcs.length" @change="onVpcChange">
+                      <el-select v-model="selectedVpc" :placeholder="t('topology.selectVpc')" :disabled="!vpcs.length || vpcLoading" :loading="vpcLoading" @change="onVpcChange">
                         <el-option v-for="vpc in vpcs" :key="vpc.id" :label="`${vpc.name || vpc.id} (${vpc.cidr})`" :value="vpc.id" />
                       </el-select>
                     </el-col>
@@ -166,12 +175,13 @@ import InvestigationPanel from './components/InvestigationPanel.vue'
 import BillingAnalyzer from './components/BillingAnalyzer.vue'
 import HealthPanel from './components/HealthPanel.vue'
 import SystemConfig from './components/SystemConfig.vue'
+import OpsDashboard from './components/OpsDashboard.vue'
 
 const { t, locale } = useI18n()
 
 const isLoggedIn = ref(false)
 const currentUser = ref('')
-const activeTab = ref('live')
+const activeTab = ref('dashboard')
 const regions = ref([])
 const vpcs = ref([])
 const selectedRegion = ref('us-east-1')
@@ -179,6 +189,7 @@ const selectedVpc = ref('')
 const topology = ref(null)
 const diagramUrl = ref('')
 const loading = ref(false)
+const vpcLoading = ref(false)
 const viewMode = ref('diagram')
 const showExportDialog = ref(false)
 const investigationContext = ref(null)
@@ -256,7 +267,16 @@ async function onRegionChange() {
   selectedVpc.value = ''
   topology.value = null
   diagramUrl.value = ''
-  try { vpcs.value = await getVpcs(selectedRegion.value) } catch (e) { console.error(e) }
+  vpcs.value = []
+  vpcLoading.value = true
+  try {
+    vpcs.value = await getVpcs(selectedRegion.value)
+  } catch (e) {
+    console.error('Failed to load VPCs:', e)
+    ElMessage.error(locale.value === 'zh' ? '加载 VPC 列表失败' : 'Failed to load VPC list')
+  } finally {
+    vpcLoading.value = false
+  }
 }
 
 function onVpcChange() {
@@ -283,6 +303,28 @@ function viewSnapshotTopology(snapshot) {
 
 function handleStartInvestigation(context) {
   investigationContext.value = { ...context, timestamp: Date.now() }
+  activeTab.value = 'investigation'
+}
+
+function handleDashboardNavigate(tab, params) {
+  // Navigate to the specified tab
+  activeTab.value = tab
+  // If params contain context for investigation, set it
+  if (tab === 'investigation' && params) {
+    investigationContext.value = { ...params, timestamp: Date.now() }
+  }
+}
+
+function handleIssueClick(issue) {
+  // Handle issue click - navigate to investigation with issue context
+  investigationContext.value = {
+    type: issue.type,
+    issueId: issue.id,
+    title: issue.title,
+    description: issue.description,
+    resourceId: issue.resource_id,
+    timestamp: Date.now()
+  }
   activeTab.value = 'investigation'
 }
 

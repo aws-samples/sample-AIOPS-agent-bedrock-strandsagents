@@ -7,7 +7,7 @@
         <el-row :gutter="15" class="summary-cards">
           <el-col :span="6">
             <el-card shadow="hover">
-              <el-statistic :title="locale === 'zh' ? '本月成本' : 'This Month'" :value="summary.current_month_cost" suffix="USD">
+              <el-statistic :title="t('billing.thisMonth')" :value="summary.current_month_cost" suffix="USD">
                 <template #prefix>
                   <el-icon :color="summary.trend_percent > 0 ? '#f56c6c' : '#67c23a'">
                     <TrendCharts />
@@ -21,12 +21,12 @@
           </el-col>
           <el-col :span="6">
             <el-card shadow="hover">
-              <el-statistic :title="locale === 'zh' ? '上月成本' : 'Last Month'" :value="summary.last_month_cost" suffix="USD" />
+              <el-statistic :title="t('billing.lastMonth')" :value="summary.last_month_cost" suffix="USD" />
             </el-card>
           </el-col>
           <el-col :span="6">
             <el-card shadow="hover">
-              <el-statistic :title="locale === 'zh' ? '预测成本' : 'Forecast'" :value="summary.forecast_cost" suffix="USD" />
+              <el-statistic :title="t('billing.forecastCost')" :value="summary.forecast_cost" suffix="USD" />
             </el-card>
           </el-col>
           <el-col :span="6">
@@ -41,16 +41,16 @@
         <!-- 服务成本分布 -->
         <el-card class="chart-card">
           <template #header>
-            <span>{{ locale === 'zh' ? '服务成本分布（最近30天）' : 'Service Cost Distribution (Last 30 Days)' }}</span>
+            <span>{{ t('billing.serviceDistribution') }}</span>
           </template>
           <el-table :data="summary.top_services" stripe size="small" max-height="200">
-            <el-table-column prop="service" :label="locale === 'zh' ? '服务' : 'Service'" />
-            <el-table-column prop="cost" :label="locale === 'zh' ? '成本 (USD)' : 'Cost (USD)'" width="120">
+            <el-table-column prop="service" :label="t('billing.service')" />
+            <el-table-column prop="cost" :label="t('billing.cost')" width="120">
               <template #default="{ row }">
                 <span class="cost-value">{{ row.cost.toFixed(2) }}</span>
               </template>
             </el-table-column>
-            <el-table-column :label="locale === 'zh' ? '占比' : 'Percent'" width="150">
+            <el-table-column :label="t('billing.percent')" width="150">
               <template #default="{ row }">
                 <el-progress 
                   :percentage="getServicePercent(row.cost)" 
@@ -65,7 +65,7 @@
         <!-- 日成本趋势 -->
         <el-card class="chart-card">
           <template #header>
-            <span>{{ locale === 'zh' ? '日成本趋势（最近7天）' : 'Daily Cost Trend (Last 7 Days)' }}</span>
+            <span>{{ t('billing.dailyTrend') }}</span>
           </template>
           <div class="daily-chart">
             <div v-for="day in summary.daily_costs?.slice(-7)" :key="day.date" class="day-bar">
@@ -90,13 +90,13 @@
           <!-- 对话历史 -->
           <div class="chat-messages" ref="messagesRef">
             <div v-if="messages.length === 0" class="welcome-msg">
-              <p>👋 {{ locale === 'zh' ? '你好！我是账单分析助手。' : 'Hello! I am Billing Analysis Assistant.' }}</p>
-              <p>{{ locale === 'zh' ? '你可以问我：' : 'You can ask me:' }}</p>
+              <p>👋 {{ t('billing.welcome.greeting') }}</p>
+              <p>{{ t('billing.welcome.canAsk') }}</p>
               <ul>
-                <li>{{ locale === 'zh' ? '分析一下我的账单' : 'Analyze my billing' }}</li>
-                <li>{{ locale === 'zh' ? '哪些服务花费最多？' : 'Which services cost the most?' }}</li>
-                <li>{{ locale === 'zh' ? '有什么优化建议？' : 'Any optimization suggestions?' }}</li>
-                <li>{{ locale === 'zh' ? '预测下个月的成本' : 'Forecast next month cost' }}</li>
+                <li>{{ t('billing.welcome.item1') }}</li>
+                <li>{{ t('billing.welcome.item2') }}</li>
+                <li>{{ t('billing.welcome.item3') }}</li>
+                <li>{{ t('billing.welcome.item4') }}</li>
               </ul>
             </div>
             <div v-for="(msg, idx) in messages" :key="idx" 
@@ -111,7 +111,7 @@
             <div v-if="chatLoading && messages.length === 0" class="message assistant">
               <div class="avatar">🤖</div>
               <div class="content">
-                <el-icon class="is-loading"><Loading /></el-icon> {{ locale === 'zh' ? '正在分析...' : 'Analyzing...' }}
+                <el-icon class="is-loading"><Loading /></el-icon> {{ t('billing.analyzing') }}
               </div>
             </div>
           </div>
@@ -134,11 +134,11 @@
           <div class="quick-questions">
             <el-tag 
               v-for="q in quickQuestions" 
-              :key="q" 
-              @click="askQuestion(q)"
+              :key="q.key" 
+              @click="askQuestion(q.prompt)"
               class="quick-tag"
             >
-              {{ q }}
+              {{ q.label }}
             </el-tag>
           </div>
         </el-card>
@@ -178,9 +178,12 @@ const messages = ref([])
 const inputMessage = ref('')
 const messagesRef = ref(null)
 
-const quickQuestionsZh = ['分析账单', '优化建议', '成本预测', '哪个服务最贵']
-const quickQuestionsEn = ['Analyze billing', 'Optimization tips', 'Cost forecast', 'Most expensive service']
-const quickQuestions = computed(() => locale.value === 'zh' ? quickQuestionsZh : quickQuestionsEn)
+const quickQuestions = computed(() => [
+  { key: 'analyze', label: t('billing.quickQuestions.analyze'), prompt: locale.value === 'zh' ? '分析账单' : 'Analyze billing' },
+  { key: 'optimize', label: t('billing.quickQuestions.optimize'), prompt: locale.value === 'zh' ? '优化建议' : 'Optimization tips' },
+  { key: 'forecast', label: t('billing.quickQuestions.forecast'), prompt: locale.value === 'zh' ? '成本预测' : 'Cost forecast' },
+  { key: 'mostExpensive', label: t('billing.quickQuestions.mostExpensive'), prompt: locale.value === 'zh' ? '哪个服务最贵' : 'Most expensive service' }
+])
 
 async function loadData() {
   loading.value = true
@@ -241,13 +244,13 @@ async function sendMessage() {
         scrollToBottom()
       },
       (error) => {
-        messages.value[assistantMsgIndex].content = locale.value === 'zh' ? `分析失败: ${error}` : `Analysis failed: ${error}`
+        messages.value[assistantMsgIndex].content = `${t('billing.analysisFailed')}: ${error}`
         messages.value[assistantMsgIndex].streaming = false
         chatLoading.value = false
       }
     )
   } catch (e) {
-    messages.value[assistantMsgIndex].content = locale.value === 'zh' ? `错误: ${e.message}` : `Error: ${e.message}`
+    messages.value[assistantMsgIndex].content = `${t('billing.error')}: ${e.message}`
     messages.value[assistantMsgIndex].streaming = false
     chatLoading.value = false
   }
@@ -262,7 +265,7 @@ async function clearChat() {
   try {
     await clearChatHistory()
     messages.value = []
-    ElMessage.success(locale.value === 'zh' ? '对话已清除' : 'Chat cleared')
+    ElMessage.success(t('billing.chatCleared'))
   } catch (e) {
     ElMessage.error(e.message)
   }

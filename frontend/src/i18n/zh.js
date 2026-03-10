@@ -42,6 +42,7 @@ export default {
 
   // 导航菜单
   nav: {
+    dashboard: '驾驶舱',
     topology: 'VPC 拓扑',
     alarms: '告警管理',
     cases: '案例管理',
@@ -201,7 +202,50 @@ export default {
     endTime: '结束时间',
     statusCode: '状态码',
     chat: '智能分析',
-    chatPlaceholder: '询问关于健康事件的问题...'
+    chatPlaceholder: '询问关于健康事件的问题...',
+    // HealthPanel 新增
+    summary: '健康状态摘要',
+    pendingEvents: '待处理事件',
+    rdsMaintenance: 'RDS 维护',
+    ec2Events: 'EC2 事件',
+    serviceEvents: '服务事件',
+    consoleNotifications: '控制台通知',
+    noPendingEvents: '没有待处理的事件',
+    regions: {
+      usEast1: '美东 (弗吉尼亚)',
+      usWest2: '美西 (俄勒冈)',
+      apNortheast1: '东京',
+      apSoutheast1: '新加坡'
+    },
+    welcome: {
+      greeting: '你好！我是 AWS 健康通知助手。',
+      canHelp: '我可以帮你查看：',
+      item1: 'AWS 服务健康事件和故障通知',
+      item2: 'RDS 数据库待处理的维护操作',
+      item3: 'EC2 实例计划事件（退役、维护等）',
+      item4: '计划中的服务变更和升级',
+      instruction: '请描述你想了解的内容，或使用左侧快捷按钮。'
+    },
+    querying: '正在查询...',
+    queryFailed: '查询失败',
+    error: '错误',
+    chatCleared: '对话已清除',
+    quickActions: {
+      healthSummary: '查看健康摘要',
+      rdsMaintenance: 'RDS 待维护',
+      ec2Events: 'EC2 计划事件',
+      plannedChanges: '计划中的变更',
+      ongoingEvents: '进行中的事件',
+      upcomingEvents: '即将发生的事件'
+    },
+    quickPrompts: {
+      healthSummary: '查看当前 AWS 服务健康状态摘要',
+      rdsMaintenance: '查看 RDS 数据库待处理的维护操作',
+      ec2Events: '查看 EC2 实例的计划事件，如退役或维护',
+      plannedChanges: '查看计划中的服务变更和升级',
+      ongoingEvents: '查看当前进行中的健康事件',
+      upcomingEvents: '查看即将发生的健康事件'
+    }
   },
 
   // 账单分析
@@ -219,7 +263,34 @@ export default {
     startDate: '开始日期',
     endDate: '结束日期',
     chat: '智能分析',
-    chatPlaceholder: '询问关于账单的问题...'
+    chatPlaceholder: '询问关于账单的问题...',
+    // BillingAnalyzer 新增
+    thisMonth: '本月成本',
+    lastMonth: '上月成本',
+    forecastCost: '预测成本',
+    serviceDistribution: '服务成本分布（最近30天）',
+    service: '服务',
+    cost: '成本 (USD)',
+    percent: '占比',
+    dailyTrend: '日成本趋势（最近7天）',
+    welcome: {
+      greeting: '你好！我是账单分析助手。',
+      canAsk: '你可以问我：',
+      item1: '分析一下我的账单',
+      item2: '哪些服务花费最多？',
+      item3: '有什么优化建议？',
+      item4: '预测下个月的成本'
+    },
+    analyzing: '正在分析...',
+    analysisFailed: '分析失败',
+    error: '错误',
+    chatCleared: '对话已清除',
+    quickQuestions: {
+      analyze: '分析账单',
+      optimize: '优化建议',
+      forecast: '成本预测',
+      mostExpensive: '哪个服务最贵'
+    }
   },
 
   // 系统配置
@@ -229,8 +300,7 @@ export default {
     provider: '提供商',
     providers: {
       bedrock: 'AWS Bedrock',
-      ollama: 'Ollama (本地)',
-      siliconflow: '硅基流动'
+      ollama: 'Ollama (本地)'
     },
     model: '模型',
     accessKey: 'Access Key',
@@ -267,5 +337,141 @@ export default {
     exporting: '导出中...',
     exportSuccess: '导出成功',
     exportFailed: '导出失败'
+  },
+
+  // 运维驾驶舱
+  dashboard: {
+    title: '运维驾驶舱',
+    overview: '全局概览',
+    
+    // 摘要卡片
+    summaryCards: {
+      alarms: '告警',
+      healthEvents: '健康事件',
+      cases: '案例',
+      costAnomalies: '成本异常'
+    },
+    
+    // 问题类型
+    issueTypes: {
+      alarm: '告警',
+      health_event: '健康事件',
+      case: '案例',
+      cost_anomaly: '成本异常'
+    },
+    
+    // 问题状态
+    issueStatus: {
+      new: '新建',
+      acknowledged: '已确认',
+      in_progress: '处理中',
+      resolved: '已解决'
+    },
+    
+    // 优先级标签
+    priority: {
+      urgent: '紧急',
+      important: '重要',
+      normal: '一般',
+      label: '优先级'
+    },
+    
+    // 严重性
+    severity: {
+      critical: '严重',
+      high: '高',
+      medium: '中',
+      low: '低'
+    },
+    
+    // 关联分析
+    correlation: {
+      title: '关联分析',
+      correlatedIssues: '关联问题',
+      issues: '个问题',
+      rootCauseAnalysis: '根因分析',
+      investigationSuggestion: '调查建议',
+      correlationType: {
+        resource: '资源关联',
+        time: '时间关联',
+        dependency: '依赖关联'
+      },
+      confidence: '置信度',
+      noCorrelation: '未发现关联',
+      analyzing: '正在分析关联...',
+      analysisFailed: '关联分析失败',
+      fallbackMode: '已切换到普通列表模式'
+    },
+    
+    // 刷新控制
+    refresh: {
+      manual: '手动刷新',
+      auto: '自动刷新',
+      interval: '刷新间隔',
+      seconds: '秒',
+      lastUpdated: '最后更新',
+      refreshing: '刷新中...'
+    },
+    
+    // 筛选
+    filter: {
+      title: '筛选',
+      byType: '按类型',
+      byPriority: '按优先级',
+      byStatus: '按状态',
+      clearAll: '清除筛选',
+      noResults: '没有符合条件的问题'
+    },
+    
+    // 问题列表
+    issueList: {
+      title: '问题列表',
+      source: '来源',
+      duration: '持续时间',
+      minutes: '分钟',
+      hours: '小时',
+      days: '天',
+      createdAt: '创建时间',
+      updatedAt: '更新时间',
+      newIssue: '新问题',
+      resolvedSection: '已解决',
+      noIssues: '暂无问题',
+      viewDetails: '查看详情',
+      updateStatus: '更新状态'
+    },
+    
+    // 状态管理
+    stateManagement: {
+      statusHistory: '状态历史',
+      changedBy: '操作人',
+      changedAt: '变更时间',
+      comment: '备注',
+      addComment: '添加备注',
+      confirmStatusChange: '确认状态变更',
+      statusChangeSuccess: '状态更新成功',
+      statusChangeFailed: '状态更新失败'
+    },
+    
+    // 错误消息
+    errors: {
+      loadFailed: '数据加载失败',
+      partialLoadFailed: '部分数据加载失败',
+      refreshFailed: '刷新失败',
+      updateFailed: '更新失败',
+      correlationFailed: '关联分析失败',
+      networkError: '网络错误，请检查连接',
+      timeout: '请求超时，请重试',
+      serverError: '服务器错误',
+      unknownError: '未知错误'
+    },
+    
+    // 提示信息
+    tips: {
+      clickToNavigate: '点击跳转到详情页',
+      dragToReorder: '拖拽调整顺序',
+      newIssueAlert: '发现新问题',
+      autoRefreshEnabled: '自动刷新已启用',
+      autoRefreshDisabled: '自动刷新已禁用'
+    }
   }
 }

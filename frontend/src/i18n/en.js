@@ -42,6 +42,7 @@ export default {
 
   // Navigation
   nav: {
+    dashboard: 'Ops Dashboard',
     topology: 'VPC Topology',
     alarms: 'Alarms',
     cases: 'Cases',
@@ -201,7 +202,50 @@ export default {
     endTime: 'End Time',
     statusCode: 'Status Code',
     chat: 'AI Analysis',
-    chatPlaceholder: 'Ask questions about health events...'
+    chatPlaceholder: 'Ask questions about health events...',
+    // HealthPanel additions
+    summary: 'Health Summary',
+    pendingEvents: 'Pending Events',
+    rdsMaintenance: 'RDS Maintenance',
+    ec2Events: 'EC2 Events',
+    serviceEvents: 'Service Events',
+    consoleNotifications: 'Console Notifications',
+    noPendingEvents: 'No pending events',
+    regions: {
+      usEast1: 'US East (N. Virginia)',
+      usWest2: 'US West (Oregon)',
+      apNortheast1: 'Tokyo',
+      apSoutheast1: 'Singapore'
+    },
+    welcome: {
+      greeting: 'Hello! I am AWS Health Assistant.',
+      canHelp: 'I can help you check:',
+      item1: 'AWS service health events and notifications',
+      item2: 'Pending RDS maintenance actions',
+      item3: 'EC2 scheduled events (retirement, maintenance)',
+      item4: 'Planned service changes and upgrades',
+      instruction: 'Please describe what you want to know, or use the quick buttons.'
+    },
+    querying: 'Querying...',
+    queryFailed: 'Query failed',
+    error: 'Error',
+    chatCleared: 'Chat cleared',
+    quickActions: {
+      healthSummary: 'Health Summary',
+      rdsMaintenance: 'RDS Maintenance',
+      ec2Events: 'EC2 Events',
+      plannedChanges: 'Planned Changes',
+      ongoingEvents: 'Ongoing Events',
+      upcomingEvents: 'Upcoming Events'
+    },
+    quickPrompts: {
+      healthSummary: 'Show AWS service health status summary',
+      rdsMaintenance: 'Show pending RDS maintenance actions',
+      ec2Events: 'Show EC2 scheduled events like retirement or maintenance',
+      plannedChanges: 'Show planned service changes and upgrades',
+      ongoingEvents: 'Show ongoing health events',
+      upcomingEvents: 'Show upcoming health events'
+    }
   },
 
   // Billing
@@ -219,7 +263,34 @@ export default {
     startDate: 'Start Date',
     endDate: 'End Date',
     chat: 'AI Analysis',
-    chatPlaceholder: 'Ask questions about billing...'
+    chatPlaceholder: 'Ask questions about billing...',
+    // BillingAnalyzer additions
+    thisMonth: 'This Month',
+    lastMonth: 'Last Month',
+    forecastCost: 'Forecast',
+    serviceDistribution: 'Service Cost Distribution (Last 30 Days)',
+    service: 'Service',
+    cost: 'Cost (USD)',
+    percent: 'Percent',
+    dailyTrend: 'Daily Cost Trend (Last 7 Days)',
+    welcome: {
+      greeting: 'Hello! I am Billing Analysis Assistant.',
+      canAsk: 'You can ask me:',
+      item1: 'Analyze my billing',
+      item2: 'Which services cost the most?',
+      item3: 'Any optimization suggestions?',
+      item4: 'Forecast next month cost'
+    },
+    analyzing: 'Analyzing...',
+    analysisFailed: 'Analysis failed',
+    error: 'Error',
+    chatCleared: 'Chat cleared',
+    quickQuestions: {
+      analyze: 'Analyze billing',
+      optimize: 'Optimization tips',
+      forecast: 'Cost forecast',
+      mostExpensive: 'Most expensive service'
+    }
   },
 
   // Settings
@@ -229,8 +300,7 @@ export default {
     provider: 'Provider',
     providers: {
       bedrock: 'AWS Bedrock',
-      ollama: 'Ollama (Local)',
-      siliconflow: 'SiliconFlow'
+      ollama: 'Ollama (Local)'
     },
     model: 'Model',
     accessKey: 'Access Key',
@@ -267,5 +337,141 @@ export default {
     exporting: 'Exporting...',
     exportSuccess: 'Export Successful',
     exportFailed: 'Export Failed'
+  },
+
+  // Ops Dashboard
+  dashboard: {
+    title: 'Ops Dashboard',
+    overview: 'Overview',
+    
+    // Summary Cards
+    summaryCards: {
+      alarms: 'Alarms',
+      healthEvents: 'Health Events',
+      cases: 'Cases',
+      costAnomalies: 'Cost Anomalies'
+    },
+    
+    // Issue Types
+    issueTypes: {
+      alarm: 'Alarm',
+      health_event: 'Health Event',
+      case: 'Case',
+      cost_anomaly: 'Cost Anomaly'
+    },
+    
+    // Issue Status
+    issueStatus: {
+      new: 'New',
+      acknowledged: 'Acknowledged',
+      in_progress: 'In Progress',
+      resolved: 'Resolved'
+    },
+    
+    // Priority Labels
+    priority: {
+      urgent: 'Urgent',
+      important: 'Important',
+      normal: 'Normal',
+      label: 'Priority'
+    },
+    
+    // Severity
+    severity: {
+      critical: 'Critical',
+      high: 'High',
+      medium: 'Medium',
+      low: 'Low'
+    },
+    
+    // Correlation Analysis
+    correlation: {
+      title: 'Correlation Analysis',
+      correlatedIssues: 'Correlated Issues',
+      issues: 'issues',
+      rootCauseAnalysis: 'Root Cause Analysis',
+      investigationSuggestion: 'Investigation Suggestion',
+      correlationType: {
+        resource: 'Resource Correlation',
+        time: 'Time Correlation',
+        dependency: 'Dependency Correlation'
+      },
+      confidence: 'Confidence',
+      noCorrelation: 'No Correlation Found',
+      analyzing: 'Analyzing correlations...',
+      analysisFailed: 'Correlation analysis failed',
+      fallbackMode: 'Switched to standard list mode'
+    },
+    
+    // Refresh Controls
+    refresh: {
+      manual: 'Manual Refresh',
+      auto: 'Auto Refresh',
+      interval: 'Refresh Interval',
+      seconds: 'seconds',
+      lastUpdated: 'Last Updated',
+      refreshing: 'Refreshing...'
+    },
+    
+    // Filters
+    filter: {
+      title: 'Filters',
+      byType: 'By Type',
+      byPriority: 'By Priority',
+      byStatus: 'By Status',
+      clearAll: 'Clear Filters',
+      noResults: 'No issues match the criteria'
+    },
+    
+    // Issue List
+    issueList: {
+      title: 'Issue List',
+      source: 'Source',
+      duration: 'Duration',
+      minutes: 'minutes',
+      hours: 'hours',
+      days: 'days',
+      createdAt: 'Created At',
+      updatedAt: 'Updated At',
+      newIssue: 'New Issue',
+      resolvedSection: 'Resolved',
+      noIssues: 'No Issues',
+      viewDetails: 'View Details',
+      updateStatus: 'Update Status'
+    },
+    
+    // State Management
+    stateManagement: {
+      statusHistory: 'Status History',
+      changedBy: 'Changed By',
+      changedAt: 'Changed At',
+      comment: 'Comment',
+      addComment: 'Add Comment',
+      confirmStatusChange: 'Confirm Status Change',
+      statusChangeSuccess: 'Status updated successfully',
+      statusChangeFailed: 'Failed to update status'
+    },
+    
+    // Error Messages
+    errors: {
+      loadFailed: 'Failed to load data',
+      partialLoadFailed: 'Some data failed to load',
+      refreshFailed: 'Refresh failed',
+      updateFailed: 'Update failed',
+      correlationFailed: 'Correlation analysis failed',
+      networkError: 'Network error, please check connection',
+      timeout: 'Request timeout, please retry',
+      serverError: 'Server error',
+      unknownError: 'Unknown error'
+    },
+    
+    // Tips
+    tips: {
+      clickToNavigate: 'Click to navigate to details',
+      dragToReorder: 'Drag to reorder',
+      newIssueAlert: 'New issue detected',
+      autoRefreshEnabled: 'Auto refresh enabled',
+      autoRefreshDisabled: 'Auto refresh disabled'
+    }
   }
 }

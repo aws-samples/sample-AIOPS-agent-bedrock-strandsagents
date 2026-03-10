@@ -4,9 +4,8 @@
     <el-card class="control-card">
       <el-row :gutter="20" align="middle">
         <el-col :span="5">
-          <el-select v-model="selectedRegion" :placeholder="t('common.region')" @change="loadAlarms">
-            <el-option label="北京 (cn-north-1)" value="cn-north-1" />
-            <el-option label="宁夏 (cn-northwest-1)" value="cn-northwest-1" />
+          <el-select v-model="selectedRegion" :placeholder="t('common.region')" @change="onRegionChange">
+            <el-option v-for="region in regions" :key="region.id" :label="locale === 'zh' ? region.name_zh : region.name_en" :value="region.id" />
           </el-select>
         </el-col>
         <el-col :span="5">
@@ -244,9 +243,11 @@ import {
   listAlarms, getMonitorStatus, startMonitor, stopMonitor, 
   analyzeAlarm, getAnalysisHistory, listSnsTopics 
 } from '../api/alarm'
+import { getRegions } from '../api/topology'
 
 const { t, locale } = useI18n()
 
+const regions = ref([])
 const selectedRegion = ref('us-east-1')
 const stateFilter = ref('')
 const searchText = ref('')
@@ -300,6 +301,20 @@ async function loadAlarms() {
   } finally {
     loading.value = false
   }
+}
+
+async function loadRegions() {
+  try {
+    regions.value = await getRegions()
+  } catch (e) {
+    console.error('加载区域列表失败', e)
+  }
+}
+
+async function onRegionChange() {
+  // 重新加载告警和监控状态
+  await loadAlarms()
+  await loadMonitorStatus()
 }
 
 function showDetail(alarm) {
@@ -425,6 +440,7 @@ function startAutoRefresh() {
 }
 
 onMounted(() => {
+  loadRegions()
   loadAlarms()
   loadMonitorStatus()
   startAutoRefresh()

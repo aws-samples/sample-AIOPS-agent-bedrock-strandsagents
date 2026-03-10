@@ -5,7 +5,7 @@
       <el-col :span="6">
         <el-card class="summary-card">
           <template #header>
-            <span>📊 {{ locale === 'zh' ? '健康状态摘要' : 'Health Summary' }}</span>
+            <span>📊 {{ t('health.summary') }}</span>
             <el-button size="small" @click="refreshSummary" :loading="summaryLoading" style="float: right">
               {{ t('common.refresh') }}
             </el-button>
@@ -16,12 +16,12 @@
           </div>
           
           <div v-else>
-            <el-statistic :title="locale === 'zh' ? '待处理事件' : 'Pending Events'" :value="summary.total_count" />
+            <el-statistic :title="t('health.pendingEvents')" :value="summary.total_count" />
             
             <el-divider />
             
             <div class="summary-section" v-if="summary.rds_maintenance.length > 0">
-              <h4>🗄️ {{ locale === 'zh' ? 'RDS 维护' : 'RDS Maintenance' }} ({{ summary.rds_maintenance.length }})</h4>
+              <h4>🗄️ {{ t('health.rdsMaintenance') }} ({{ summary.rds_maintenance.length }})</h4>
               <div v-for="item in summary.rds_maintenance.slice(0, 3)" :key="item.resource" class="summary-item">
                 <el-tag type="warning" size="small">{{ item.resource }}</el-tag>
                 <span class="item-desc">{{ item.action }}</span>
@@ -29,7 +29,7 @@
             </div>
             
             <div class="summary-section" v-if="summary.ec2_events.length > 0">
-              <h4>🖥️ {{ locale === 'zh' ? 'EC2 事件' : 'EC2 Events' }} ({{ summary.ec2_events.length }})</h4>
+              <h4>🖥️ {{ t('health.ec2Events') }} ({{ summary.ec2_events.length }})</h4>
               <div v-for="item in summary.ec2_events.slice(0, 3)" :key="item.instance_id" class="summary-item">
                 <el-tag type="danger" size="small">{{ item.instance_id }}</el-tag>
                 <span class="item-desc">{{ item.code }}</span>
@@ -37,15 +37,23 @@
             </div>
             
             <div class="summary-section" v-if="summary.health_events.length > 0">
-              <h4>⚠️ {{ locale === 'zh' ? '服务事件' : 'Service Events' }} ({{ summary.health_events.length }})</h4>
+              <h4>⚠️ {{ t('health.serviceEvents') }} ({{ summary.health_events.length }})</h4>
               <div v-for="item in summary.health_events.slice(0, 3)" :key="item.event_type" class="summary-item">
                 <el-tag type="info" size="small">{{ item.service }}</el-tag>
                 <span class="item-desc">{{ item.event_type }}</span>
               </div>
             </div>
             
+            <div class="summary-section" v-if="summary.user_notifications && summary.user_notifications.length > 0">
+              <h4>🔔 {{ t('health.consoleNotifications') }} ({{ summary.user_notifications.length }})</h4>
+              <div v-for="(item, idx) in summary.user_notifications.slice(0, 3)" :key="idx" class="summary-item">
+                <el-tag :type="getNotificationTagType(item)" size="small">{{ item.source }}</el-tag>
+                <span class="item-desc item-headline">{{ truncateText(item.headline, 40) }}</span>
+              </div>
+            </div>
+            
             <div v-if="summary.total_count === 0" class="no-events">
-              ✅ {{ locale === 'zh' ? '没有待处理的事件' : 'No pending events' }}
+              ✅ {{ t('health.noPendingEvents') }}
             </div>
           </div>
         </el-card>
@@ -58,10 +66,10 @@
           <el-form label-position="top">
             <el-form-item :label="t('common.region')">
               <el-select v-model="selectedRegion" style="width: 100%" @change="refreshSummary">
-                <el-option :label="locale === 'zh' ? '美东 (弗吉尼亚)' : 'US East (N. Virginia)'" value="us-east-1" />
-                <el-option :label="locale === 'zh' ? '美西 (俄勒冈)' : 'US West (Oregon)'" value="us-west-2" />
-                <el-option :label="locale === 'zh' ? '东京' : 'Tokyo'" value="ap-northeast-1" />
-                <el-option :label="locale === 'zh' ? '新加坡' : 'Singapore'" value="ap-southeast-1" />
+                <el-option :label="t('health.regions.usEast1')" value="us-east-1" />
+                <el-option :label="t('health.regions.usWest2')" value="us-west-2" />
+                <el-option :label="t('health.regions.apNortheast1')" value="ap-northeast-1" />
+                <el-option :label="t('health.regions.apSoutheast1')" value="ap-southeast-1" />
               </el-select>
             </el-form-item>
           </el-form>
@@ -69,7 +77,7 @@
           <div class="quick-actions">
             <el-button 
               v-for="action in quickActions" 
-              :key="action.label"
+              :key="action.key"
               @click="askQuestion(action.prompt)"
               size="small"
               style="margin-bottom: 8px; width: 100%"
@@ -93,15 +101,15 @@
           <!-- 对话历史 -->
           <div class="chat-messages" ref="messagesRef">
             <div v-if="messages.length === 0" class="welcome-msg">
-              <p>👋 {{ locale === 'zh' ? '你好！我是 AWS 健康通知助手。' : 'Hello! I am AWS Health Assistant.' }}</p>
-              <p>{{ locale === 'zh' ? '我可以帮你查看：' : 'I can help you check:' }}</p>
+              <p>👋 {{ t('health.welcome.greeting') }}</p>
+              <p>{{ t('health.welcome.canHelp') }}</p>
               <ul>
-                <li>{{ locale === 'zh' ? 'AWS 服务健康事件和故障通知' : 'AWS service health events and notifications' }}</li>
-                <li>{{ locale === 'zh' ? 'RDS 数据库待处理的维护操作' : 'Pending RDS maintenance actions' }}</li>
-                <li>{{ locale === 'zh' ? 'EC2 实例计划事件（退役、维护等）' : 'EC2 scheduled events (retirement, maintenance)' }}</li>
-                <li>{{ locale === 'zh' ? '计划中的服务变更和升级' : 'Planned service changes and upgrades' }}</li>
+                <li>{{ t('health.welcome.item1') }}</li>
+                <li>{{ t('health.welcome.item2') }}</li>
+                <li>{{ t('health.welcome.item3') }}</li>
+                <li>{{ t('health.welcome.item4') }}</li>
               </ul>
-              <p>{{ locale === 'zh' ? '请描述你想了解的内容，或使用左侧快捷按钮。' : 'Please describe what you want to know, or use the quick buttons.' }}</p>
+              <p>{{ t('health.welcome.instruction') }}</p>
             </div>
             
             <div v-for="(msg, idx) in messages" :key="idx" :class="['message', msg.role]">
@@ -116,7 +124,7 @@
             <div v-if="chatLoading && messages.length === 0" class="message assistant">
               <div class="avatar">🤖</div>
               <div class="content">
-                <el-icon class="is-loading"><Loading /></el-icon> {{ locale === 'zh' ? '正在查询...' : 'Querying...' }}
+                <el-icon class="is-loading"><Loading /></el-icon> {{ t('health.querying') }}
               </div>
             </div>
           </div>
@@ -175,25 +183,42 @@ const summary = ref({
   total_count: 0,
   rds_maintenance: [],
   ec2_events: [],
-  health_events: []
+  health_events: [],
+  user_notifications: []
 })
 
+// Helper functions for user notifications
+function getNotificationTagType(item) {
+  const headline = (item.headline || '').toLowerCase()
+  if (headline.includes('urgent') || headline.includes('action required') || headline.includes('critical')) {
+    return 'danger'
+  } else if (headline.includes('warning') || headline.includes('important')) {
+    return 'warning'
+  }
+  return 'info'
+}
+
+function truncateText(text, maxLength) {
+  if (!text) return ''
+  return text.length > maxLength ? text.substring(0, maxLength) + '...' : text
+}
+
 const quickActionsZh = [
-  { label: '查看健康摘要', prompt: '查看当前 AWS 服务健康状态摘要' },
-  { label: 'RDS 待维护', prompt: '查看 RDS 数据库待处理的维护操作' },
-  { label: 'EC2 计划事件', prompt: '查看 EC2 实例的计划事件，如退役或维护' },
-  { label: '计划中的变更', prompt: '查看计划中的服务变更和升级' },
-  { label: '进行中的事件', prompt: '查看当前进行中的健康事件' },
-  { label: '即将发生的事件', prompt: '查看即将发生的健康事件' }
+  { key: 'healthSummary', label: '查看健康摘要', prompt: '查看当前 AWS 服务健康状态摘要' },
+  { key: 'rdsMaintenance', label: 'RDS 待维护', prompt: '查看 RDS 数据库待处理的维护操作' },
+  { key: 'ec2Events', label: 'EC2 计划事件', prompt: '查看 EC2 实例的计划事件，如退役或维护' },
+  { key: 'plannedChanges', label: '计划中的变更', prompt: '查看计划中的服务变更和升级' },
+  { key: 'ongoingEvents', label: '进行中的事件', prompt: '查看当前进行中的健康事件' },
+  { key: 'upcomingEvents', label: '即将发生的事件', prompt: '查看即将发生的健康事件' }
 ]
 
 const quickActionsEn = [
-  { label: 'Health Summary', prompt: 'Show AWS service health status summary' },
-  { label: 'RDS Maintenance', prompt: 'Show pending RDS maintenance actions' },
-  { label: 'EC2 Events', prompt: 'Show EC2 scheduled events like retirement or maintenance' },
-  { label: 'Planned Changes', prompt: 'Show planned service changes and upgrades' },
-  { label: 'Ongoing Events', prompt: 'Show ongoing health events' },
-  { label: 'Upcoming Events', prompt: 'Show upcoming health events' }
+  { key: 'healthSummary', label: 'Health Summary', prompt: 'Show AWS service health status summary' },
+  { key: 'rdsMaintenance', label: 'RDS Maintenance', prompt: 'Show pending RDS maintenance actions' },
+  { key: 'ec2Events', label: 'EC2 Events', prompt: 'Show EC2 scheduled events like retirement or maintenance' },
+  { key: 'plannedChanges', label: 'Planned Changes', prompt: 'Show planned service changes and upgrades' },
+  { key: 'ongoingEvents', label: 'Ongoing Events', prompt: 'Show ongoing health events' },
+  { key: 'upcomingEvents', label: 'Upcoming Events', prompt: 'Show upcoming health events' }
 ]
 
 const quickActions = computed(() => locale.value === 'zh' ? quickActionsZh : quickActionsEn)
@@ -245,13 +270,13 @@ async function sendMessage() {
         scrollToBottom()
       },
       (error) => {
-        messages.value[assistantMsgIndex].content = locale.value === 'zh' ? `查询失败: ${error}` : `Query failed: ${error}`
+        messages.value[assistantMsgIndex].content = `${t('health.queryFailed')}: ${error}`
         messages.value[assistantMsgIndex].streaming = false
         chatLoading.value = false
       }
     )
   } catch (e) {
-    messages.value[assistantMsgIndex].content = locale.value === 'zh' ? `错误: ${e.message}` : `Error: ${e.message}`
+    messages.value[assistantMsgIndex].content = `${t('health.error')}: ${e.message}`
     messages.value[assistantMsgIndex].streaming = false
     chatLoading.value = false
   }
@@ -267,7 +292,7 @@ async function clearChat() {
     await clearHealthHistory(sessionId.value)
     messages.value = []
     sessionId.value = `health-${Date.now()}`
-    ElMessage.success(locale.value === 'zh' ? '对话已清除' : 'Chat cleared')
+    ElMessage.success(t('health.chatCleared'))
   } catch (e) {
     ElMessage.error(e.message)
   }
@@ -307,6 +332,13 @@ function scrollToBottom() {
 .item-desc {
   margin-left: 8px;
   color: #909399;
+}
+.item-headline {
+  display: block;
+  margin-top: 4px;
+  margin-left: 0;
+  color: #606266;
+  line-height: 1.4;
 }
 
 .no-events {

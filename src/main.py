@@ -14,6 +14,7 @@ from .api.billing_routes import router as billing_router
 from .api.auth_routes import router as auth_router
 from .api.investigation_routes import router as investigation_router
 from .api.health_routes import router as health_router
+from .api.dashboard_routes import router as dashboard_router
 
 app = FastAPI(
     title="VPC Topology API",
@@ -40,6 +41,7 @@ app.include_router(billing_router)
 app.include_router(auth_router)
 app.include_router(investigation_router)
 app.include_router(health_router)
+app.include_router(dashboard_router)
 
 
 @app.get("/health")

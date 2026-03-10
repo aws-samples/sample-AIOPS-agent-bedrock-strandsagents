@@ -23,10 +23,10 @@ def get_config():
     config = get_config_service().get_config()
     # 隐藏敏感信息
     result = config.model_dump()
+    if result["llm"]["bedrock"]["access_key"]:
+        result["llm"]["bedrock"]["access_key"] = "***"
     if result["llm"]["bedrock"]["secret_key"]:
         result["llm"]["bedrock"]["secret_key"] = "***"
-    if result["llm"]["siliconflow"]["api_key"]:
-        result["llm"]["siliconflow"]["api_key"] = "***"
     return result
 
 
@@ -36,10 +36,10 @@ def get_llm_config():
     config = get_config_service().get_config()
     result = config.llm.model_dump()
     # 隐藏敏感信息
+    if result["bedrock"]["access_key"]:
+        result["bedrock"]["access_key"] = "***"
     if result["bedrock"]["secret_key"]:
         result["bedrock"]["secret_key"] = "***"
-    if result["siliconflow"]["api_key"]:
-        result["siliconflow"]["api_key"] = "***"
     return result
 
 
@@ -56,18 +56,14 @@ def update_llm_config(req: UpdateLLMConfigRequest):
         
         if req.bedrock:
             # 如果密钥是 ***，保留原值
+            if req.bedrock.access_key == "***":
+                req.bedrock.access_key = llm_config.bedrock.access_key
             if req.bedrock.secret_key == "***":
                 req.bedrock.secret_key = llm_config.bedrock.secret_key
             llm_config.bedrock = req.bedrock
         
         if req.ollama:
             llm_config.ollama = req.ollama
-        
-        if req.siliconflow:
-            # 如果 API Key 是 ***，保留原值
-            if req.siliconflow.api_key == "***":
-                req.siliconflow.api_key = llm_config.siliconflow.api_key
-            llm_config.siliconflow = req.siliconflow
         
         service.update_llm_config(llm_config)
         
@@ -125,17 +121,6 @@ def get_llm_providers():
                     "qwen2.5:7b",
                     "qwen2.5:14b",
                     "mistral"
-                ]
-            },
-            {
-                "id": "siliconflow",
-                "name": "硅基流动",
-                "description": "使用硅基流动 API 服务",
-                "models": [
-                    "Qwen/Qwen2.5-7B-Instruct",
-                    "Qwen/Qwen2.5-14B-Instruct",
-                    "Qwen/Qwen2.5-72B-Instruct",
-                    "deepseek-ai/DeepSeek-V2.5"
                 ]
             }
         ]

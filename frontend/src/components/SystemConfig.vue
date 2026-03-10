@@ -33,7 +33,7 @@
               </el-alert>
               
               <el-form-item :label="t('config.accessKey')" required>
-                <el-input v-model="config.bedrock.access_key" :placeholder="locale === 'zh' ? 'Global AWS Access Key（必填）' : 'Global AWS Access Key (required)'" :disabled="!isAdminUser" />
+                <el-input v-model="config.bedrock.access_key" type="password" :placeholder="locale === 'zh' ? 'Global AWS Access Key（必填）' : 'Global AWS Access Key (required)'" show-password :disabled="!isAdminUser" />
               </el-form-item>
               <el-form-item :label="t('config.secretKey')" required>
                 <el-input v-model="config.bedrock.secret_key" type="password" :placeholder="locale === 'zh' ? 'Global AWS Secret Key（必填）' : 'Global AWS Secret Key (required)'" show-password :disabled="!isAdminUser" />
@@ -59,25 +59,6 @@
               </el-form-item>
               <el-form-item :label="t('config.model')">
                 <el-select v-model="config.ollama.model" style="width: 100%" allow-create filterable>
-                  <el-option v-for="m in currentProvider?.models" :key="m" :label="m" :value="m" />
-                </el-select>
-              </el-form-item>
-            </template>
-            
-            <!-- 硅基流动配置 -->
-            <template v-if="config.provider === 'siliconflow'">
-              <el-alert type="info" :closable="false" style="margin-bottom: 20px">
-                {{ locale === 'zh' ? '使用硅基流动 API 服务。需要在' : 'Use SiliconFlow API. Register at' }} <el-link href="https://siliconflow.cn" target="_blank">siliconflow.cn</el-link> {{ locale === 'zh' ? '注册获取 API Key。' : 'to get API Key.' }}
-              </el-alert>
-              
-              <el-form-item :label="t('config.apiKey')">
-                <el-input v-model="config.siliconflow.api_key" type="password" :placeholder="locale === 'zh' ? '输入 API Key' : 'Enter API Key'" show-password />
-              </el-form-item>
-              <el-form-item label="Base URL">
-                <el-input v-model="config.siliconflow.base_url" placeholder="https://api.siliconflow.cn/v1" />
-              </el-form-item>
-              <el-form-item :label="t('config.model')">
-                <el-select v-model="config.siliconflow.model" style="width: 100%" allow-create filterable>
                   <el-option v-for="m in currentProvider?.models" :key="m" :label="m" :value="m" />
                 </el-select>
               </el-form-item>
@@ -264,7 +245,6 @@ const currentModelName = computed(() => {
   const p = config.value.provider
   if (p === 'bedrock') return config.value.bedrock.model_id
   if (p === 'ollama') return config.value.ollama.model
-  if (p === 'siliconflow') return config.value.siliconflow.model
   return '-'
 })
 
