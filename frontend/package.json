@@ -15,7 +15,7 @@
     "@vue-flow/core": "^1.33.0",
     "@vue-flow/minimap": "^1.4.0",
     "amazon-cognito-identity-js": "^6.3.16",
-    "axios": "^1.13.6",
+    "axios": "^1.16.0",
     "element-plus": "^2.5.0",
     "marked": "^17.0.1",
     "vue": "^3.4.0",
